@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест по физике — 7 класс</title>
+  <style>
+    :root {
+      --neon: #00f7ff;
+      --neon-dark: #00a3b0;
+      --bg: #0c101a;
+      --card-bg: #141a28;
+      --text: #e0f7ff;
+      --shadow: 0 0 10px rgba(0, 247, 255, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: var(--neon);
+      text-shadow: 0 0 8px var(--neon);
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      border: 2px solid var(--neon-dark);
+      border-radius: 8px;
+      background: rgba(0, 30, 40, 0.6);
+      color: var(--text);
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 10px var(--neon);
+    }
+
+    button {
+      background: transparent;
+      color: var(--neon);
+      font-weight: bold;
+      cursor: pointer;
+      border: 2px solid var(--neon);
+      transition: all 0.3s;
+    }
+
+    button:hover:not(:disabled) {
+      background: rgba(0, 247, 255, 0.1);
+      box-shadow: 0 0 15px var(--neon);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .question {
+      margin: 20px 0;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      padding: 12px;
+      border: 2px solid var(--neon-dark);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option:hover {
+      border-color: var(--neon);
+      background: rgba(0, 247, 255, 0.05);
+    }
+
+    .option.selected {
+      border-color: var(--neon);
+      background: rgba(0, 247, 255, 0.15);
+      box-shadow: 0 0 10px var(--neon);
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 18px;
+      margin: 12px 0;
+      color: var(--neon);
+      font-weight: bold;
+    }
+
+    .numeric-input {
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .disclaimer {
+      margin: 16px 0;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 16px;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+      button, input, select {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Экран ввода данных -->
+  <div id="screen-start" class="container">
+    <h1>Учитель физики:<br>Кунгозин Даулет Багдашұлы</h1>
+    <label for="student-name">Ф.И. учащегося:</label>
+    <input type="text" id="student-name" placeholder="Введите Фамилию Имя" required />
+
+    <label for="class">Класс:</label>
+    <select id="class" required>
+      <option value="">— Выберите класс —</option>
+      <option value="7К">7К</option>
+      <option value="7О">7О</option>
+    </select>
+
+    <label for="variant">Вариант:</label>
+    <select id="variant" required>
+      <option value="">— Выберите вариант —</option>
+      <option value="1">Вариант 1</option>
+      <option value="2">Вариант 2</option>
+    </select>
+
+    <button id="btn-start">Начать тест</button>
+  </div>
+
+  <!-- Дисклеймер -->
+  <div id="screen-disclaimer" class="container hidden">
+    <h2>Внимание!</h2>
+    <div class="disclaimer">
+      <p>При сворачивании окна браузера или переключении на другую вкладку тест будет автоматически завершён и засчитан как одна попытка.</p>
+      <p>На каждый вопрос даётся 1,5 минуты (90 секунд). По истечении времени вы автоматически перейдёте к следующему вопросу.</p>
+      <p>Назад вернуться нельзя. Удачи!</p>
+    </div>
+    <button id="btn-confirm">Начать</button>
+  </div>
+
+  <!-- Тест -->
+  <div id="screen-test" class="container hidden">
+    <div class="timer" id="timer">Осталось: 90 сек</div>
+    <div id="question-text" class="question"></div>
+    <div id="options" class="options"></div>
+    <input type="number" id="numeric-answer" class="numeric-input hidden" placeholder="Введите число" />
+    <button id="btn-next" disabled>Далее</button>
+  </div>
+
+  <!-- Результат -->
+  <div id="screen-result" class="container hidden">
+    <h2>Результаты теста</h2>
+    <p><strong>Ф.И.:</strong> <span id="res-name"></span></p>
+    <p><strong>Класс:</strong> <span id="res-class"></span></p>
+    <p><strong>Вариант:</strong> <span id="res-variant"></span></p>
+    <p><strong>Баллы:</strong> <span id="res-score"></span> / 10</p>
+    <p><strong>Попытка:</strong> 1</p>
+  </div>
+
+  <script>
+    // Вопросы
+    const questions = {
+      1: [
+        { text: "Что такое сила упругости?", type: "choice", options: ["Сила, с которой Земля притягивает тело", "Сила, возникающая при деформации тела", "Сила, действующая на тело со стороны опоры", "Сила трения между поверхностями"], correct: 1 },
+        { text: "Формула закона Гука записывается как...", type: "choice", options: ["F = mg", "F = k·Δl", "F = ρ·g·V", "F = ma"], correct: 1 },
+        { text: "Чему равна равнодействующая двух сил 5 Н и 3 Н, направленных в одну сторону?", type: "choice", options: ["2 Н", "8 Н", "15 Н", "0 Н"], correct: 1 },
+        { text: "Вес тела — это...", type: "choice", options: ["Масса тела", "Сила притяжения к Земле", "Сила, с которой тело действует на опору или подвес", "Сила уп elasticity"], correct: 2 },
+        { text: "Чему равна сила тяжести тела массой 2 кг? (g ≈ 10 Н/кг)", type: "choice", options: ["0.2 Н", "2 Н", "20 Н", "200 Н"], correct: 2 },
+        { text: "Если пружину растянуть на 0.1 м, а её жёсткость 100 Н/м, то сила упругости равна...", type: "choice", options: ["1 Н", "10 Н", "100 Н", "0.01 Н"], correct: 1 },
+        { text: "Две силы 6 Н и 8 Н направлены под углом 90°. Чему равна их равнодействующая?", type: "choice", options: ["2 Н", "10 Н", "14 Н", "48 Н"], correct: 1 },
+        { text: "Пружина удлинилась на 4 см под действием силы 8 Н. Найдите жёсткость пружины (в Н/м).", type: "numeric", correct: 200 },
+        { text: "Тело массой 3 кг лежит на горизонтальной поверхности. Чему равен его вес? (g = 10 Н/кг, ответ без единиц)", type: "numeric", correct: 30 },
+        { text: "Две силы 12 Н и 5 Н направлены в противоположные стороны. Найдите модуль равнодействующей.", type: "numeric", correct: 7 }
+      ],
+      2: [
+        { text: "Сила упругости направлена...", type: "choice", options: ["Вниз", "Против направления деформации", "В сторону движения", "В любую сторону"], correct: 1 },
+        { text: "В законе Гука k — это...", type: "choice", options: ["Удлинение", "Масса", "Жёсткость", "Сила"], correct: 2 },
+        { text: "Чему равна равнодействующая двух сил 10 Н и 4 Н, направленных в противоположные стороны?", type: "choice", options: ["6 Н", "14 Н", "40 Н", "2.5 Н"], correct: 0 },
+        { text: "Сила тяжести — это...", type: "choice", options: ["Сила, с которой тело давит на опору", "Сила притяжения тела к Земле", "Сила трения", "Сила упругости"], correct: 1 },
+        { text: "Чему равна масса тела, если сила тяжести 50 Н? (g ≈ 10 Н/кг)", type: "choice", options: ["5 кг", "500 кг", "0.2 кг", "50 кг"], correct: 0 },
+        { text: "Пружина с жёсткостью 200 Н/м растянута на 5 см. Чему равна сила упругости?", type: "choice", options: ["1 Н", "10 Н", "100 Н", "0.01 Н"], correct: 1 },
+        { text: "Силы 3 Н и 4 Н направлены перпендикулярно. Их равнодействующая равна...", type: "choice", options: ["1 Н", "5 Н", "7 Н", "12 Н"], correct: 1 },
+        { text: "Под действием силы 20 Н пружина удлинилась на 10 см. Найдите жёсткость пружины (в Н/м).", type: "numeric", correct: 200 },
+        { text: "Тело массой 4 кг висит на пружине. Чему равен его вес? (g = 10 Н/кг, ответ без единиц)", type: "numeric", correct: 40 },
+        { text: "Две силы 9 Н и 16 Н направлены в одну сторону. Найдите модуль равнодействующей.", type: "numeric", correct: 25 }
+      ]
+    };
+
+    // Состояние
+    let currentQuestion = 0;
+    let answers = [];
+    let timerInterval = null;
+    let timeLeft = 90;
+    let studentData = {};
+
+    const startScreen = document.getElementById('screen-start');
+    const disclaimerScreen = document.getElementById('screen-disclaimer');
+    const testScreen = document.getElementById('screen-test');
+    const resultScreen = document.getElementById('screen-result');
+
+    const btnStart = document.getElementById('btn-start');
+    const btnConfirm = document.getElementById('btn-confirm');
+    const btnNext = document.getElementById('btn-next');
+
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options');
+    const numericInput = document.getElementById('numeric-answer');
+    const timerDisplay = document.getElementById('timer');
+
+    // Начало
+    btnStart.addEventListener('click', () => {
+      const name = document.getElementById('student-name').value.trim();
+      const cls = document.getElementById('class').value;
+      const variant = document.getElementById('variant').value;
+
+      if (!name || !cls || !variant) {
+        alert('Пожалуйста, заполните все поля.');
+        return;
+      }
+
+      studentData = { name, cls, variant: parseInt(variant) };
+      startScreen.classList.add('hidden');
+      disclaimerScreen.classList.remove('hidden');
+    });
+
+    // Подтверждение
+    btnConfirm.addEventListener('click', () => {
+      disclaimerScreen.classList.add('hidden');
+      testScreen.classList.remove('hidden');
+      loadQuestion(0);
+      startTimer();
+    });
+
+    // Античит
+    let attemptLogged = false;
+    function handleVisibilityChange() {
+      if (document.hidden && !attemptLogged) {
+        attemptLogged = true;
+        endTest(true);
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Таймер
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 90;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = `Осталось: ${timeLeft} сек`;
+    }
+
+    // Загрузка вопроса
+    function loadQuestion(index) {
+      currentQuestion = index;
+      const q = questions[studentData.variant][index];
+
+      questionText.innerHTML = `<strong>Вопрос ${index + 1} из 10:</strong><br>${q.text}`;
+      optionsContainer.innerHTML = '';
+      numericInput.classList.add('hidden');
+      numericInput.value = '';
+      btnNext.disabled = true;
+
+      if (q.type === 'choice') {
+        q.options.forEach((opt, i) => {
+          const div = document.createElement('div');
+          div.classList.add('option');
+          div.textContent = String.fromCharCode(65 + i) + ') ' + opt;
+          div.dataset.index = i;
+          div.addEventListener('click', () => selectOption(div, i));
+          optionsContainer.appendChild(div);
+        });
+      } else if (q.type === 'numeric') {
+        numericInput.classList.remove('hidden');
+        numericInput.addEventListener('input', () => {
+          btnNext.disabled = numericInput.value.trim() === '';
+        });
+      }
+    }
+
+    let selectedOption = null;
+    function selectOption(el, index) {
+      document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedOption = index;
+      btnNext.disabled = false;
+    }
+
+    // Следующий вопрос
+    function nextQuestion() {
+      const q = questions[studentData.variant][currentQuestion];
+      if (q.type === 'choice') {
+        answers[currentQuestion] = selectedOption;
+      } else {
+        answers[currentQuestion] = parseInt(numericInput.value) || null;
+      }
+
+      if (currentQuestion < 9) {
+        loadQuestion(currentQuestion + 1);
+        startTimer();
+      } else {
+        endTest(false);
+      }
+    }
+
+    btnNext.addEventListener('click', nextQuestion);
+
+    // Завершение теста
+    function endTest(isCheated) {
+      clearInterval(timerInterval);
+      if (isCheated) {
+        // Заполняем оставшиеся ответы как null
+        while (answers.length < 10) answers.push(null);
+      }
+
+      // Подсчёт баллов
+      let score = 0;
+      const qList = questions[studentData.variant];
+      for (let i = 0; i < 10; i++) {
+        if (answers[i] === qList[i].correct) score++;
+      }
+
+      // Отображение результата
+      document.getElementById('res-name').textContent = studentData.name;
+      document.getElementById('res-class').textContent = studentData.cls;
+      document.getElementById('res-variant').textContent = studentData.variant;
+      document.getElementById('res-score').textContent = score;
+
+      testScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
